@@ -82,6 +82,7 @@ Un point s'écrit `{ "lat": 14.7245, "lng": -17.4593, "label": "Liberté 6" }`.
 ### Admin
 | | | |
 |---|---|---|
+| `GET` | `/api/admin/stats?date=AAAA-MM-JJ` | aperçu du jour : chauffeurs en ligne, courses, chiffre, commission |
 | `GET` | `/api/admin/drivers?status=pending` | chauffeurs |
 | `POST` | `/api/admin/drivers/:userId/approve` | valider |
 | `POST` | `/api/admin/drivers/:userId/suspend` | suspendre |

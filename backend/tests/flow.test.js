@@ -227,6 +227,20 @@ describeDb('parcours d’une course', () => {
     expect(bad.status).toBe(400);
   });
 
+  test('statistiques du jour pour l’admin', async () => {
+    const { status, body } = await api(ADMIN, 'GET', '/api/admin/stats');
+    expect(status).toBe(200);
+    expect(body.drivers).toEqual({ online: 2, approved: 2, pending: 0 });
+    expect(body.rides.completed).toBe(1);
+    expect(body.rides.cancelled).toBe(1);
+    expect(body.rides.noDriver).toBe(2);
+    expect(body.rides.requested).toBe(4);
+    expect(body.gross).toBeGreaterThan(0);
+    expect(body.commission).toBe(Math.round(body.gross * 0.1));
+    expect((await api(PASSENGER, 'GET', '/api/admin/stats')).status).toBe(403);
+    expect((await api(ADMIN, 'GET', '/api/admin/stats?date=hier')).status).toBe(400);
+  });
+
   test('l’admin modifie le tarif', async () => {
     const res = await api(ADMIN, 'PUT', '/api/admin/tariff', { baseFare: 600, commissionRate: 0.12 });
     expect(res.body.tariff.baseFare).toBe(600);

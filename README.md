@@ -8,8 +8,8 @@ connexion par SMS, commande en 3 gestes, prix fixe, espèces / Wave / Orange Mon
 | [`backend/`](backend/) | API Node.js + temps réel (Socket.IO) + PostgreSQL | ✅ MVP |
 | [`mobile-chauffeur/`](mobile-chauffeur/) | Application chauffeur React Native (Expo) | ✅ MVP |
 | [`mobile-passager/`](mobile-passager/) | Application passager React Native (Expo) | ✅ MVP |
-| `admin/` | Tableau de bord (validation des chauffeurs, tarifs) | à venir |
+| [`admin/`](admin/) | Tableau de bord web (React) : aperçu du jour, chauffeurs, courses, tarifs | ✅ MVP |
 
 Voir [`backend/README.md`](backend/README.md) pour lancer l'API, puis
 [`mobile-chauffeur/README.md`](mobile-chauffeur/README.md) et [`mobile-passager/README.md`](mobile-passager/README.md)
-pour les applications.
+pour les applications, et [`admin/README.md`](admin/README.md) pour le tableau de bord.

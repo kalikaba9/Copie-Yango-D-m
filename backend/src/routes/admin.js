@@ -7,6 +7,50 @@ const { serializeRide } = require('../services/rides');
 
 const router = Router();
 
+// Aperçu d'une journée (?date=AAAA-MM-JJ, par défaut aujourd'hui ; heure de Dakar = UTC).
+router.get('/stats', async (req, res) => {
+  const date = req.query.date || new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw badRequest('date doit être au format AAAA-MM-JJ.');
+
+  const [{ rows: [now] }, { rows: byStatus }, { rows: [money] }] = await Promise.all([
+    query(`SELECT
+      (SELECT count(*) FROM drivers WHERE status = 'approved' AND is_online)::int AS online_drivers,
+      (SELECT count(*) FROM drivers WHERE status = 'approved')::int AS approved_drivers,
+      (SELECT count(*) FROM drivers WHERE status = 'pending')::int AS pending_drivers,
+      (SELECT count(*) FROM users WHERE role = 'passenger')::int AS passengers,
+      (SELECT count(*) FROM rides WHERE status IN ('requested', 'accepted', 'arrived', 'in_progress'))::int AS active_rides`),
+    query(
+      `SELECT status, count(*)::int AS n FROM rides
+        WHERE requested_at >= $1::date AND requested_at < $1::date + 1
+        GROUP BY status`,
+      [date]
+    ),
+    query(
+      `SELECT coalesce(sum(price), 0)::int AS gross, coalesce(sum(commission), 0)::int AS commission
+         FROM rides
+        WHERE status = 'completed' AND completed_at >= $1::date AND completed_at < $1::date + 1`,
+      [date]
+    ),
+  ]);
+
+  const rides = Object.fromEntries(byStatus.map((r) => [r.status, r.n]));
+  const requested = byStatus.reduce((s, r) => s + r.n, 0);
+  res.json({
+    date,
+    drivers: { online: now.online_drivers, approved: now.approved_drivers, pending: now.pending_drivers },
+    passengers: now.passengers,
+    activeRides: now.active_rides,
+    rides: {
+      requested,
+      completed: rides.completed || 0,
+      cancelled: rides.cancelled || 0,
+      noDriver: rides.no_driver || 0,
+    },
+    gross: money.gross,
+    commission: money.commission,
+  });
+});
+
 // Chauffeurs, filtrables par statut : ?status=pending
 router.get('/drivers', async (req, res) => {
   const { status } = req.query;
@@ -102,7 +146,7 @@ router.get('/rides', async (req, res) => {
       LIMIT $2`,
     [req.query.status || null, limit]
   );
-  res.json({ rides: rows.map((r) => serializeRide(r)) });
+  res.json({ rides: rows.map((r) => serializeRide(r, { includePhones: true })) });
 });
 
 module.exports = router;

@@ -25,9 +25,11 @@ const RIDE_VIEW_SQL = `
 
 const avg = (sum, count) => (count ? Math.round((sum / count) * 10) / 10 : null);
 
-// Les numéros de téléphone ne sont échangés qu'une fois la course acceptée.
-function serializeRide(row, { forOffer = false } = {}) {
-  const matched = !forOffer && row.driver_id && ['accepted', 'arrived', 'in_progress'].includes(row.status);
+// Les numéros de téléphone ne sont échangés qu'une fois la course acceptée
+// (l'administration les voit toujours : includePhones).
+function serializeRide(row, { forOffer = false, includePhones = false } = {}) {
+  const matched =
+    includePhones || (!forOffer && row.driver_id && ['accepted', 'arrived', 'in_progress'].includes(row.status));
   return {
     id: row.id,
     status: row.status,
