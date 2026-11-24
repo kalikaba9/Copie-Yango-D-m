@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Dem",
+    "slug": "dem-passager",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F7F5F0",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "sn.dem.passager"
+    },
+    "android": {
+      "package": "sn.dem.passager",
+      "adaptiveIcon": {
+        "backgroundColor": "#0B6B40",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Dem utilise votre position pour que le chauffeur vienne vous chercher au bon endroit."
+        }
+      ],
+      "expo-secure-store"
+    ]
+  }
+}
