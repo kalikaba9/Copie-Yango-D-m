@@ -86,7 +86,7 @@ export default function Login({ onSignedIn, initialError }) {
               />
             </label>
             {AUTH_MODE === 'dev' && (
-              <p className="note note-warn">Mode test : aucun SMS envoyé, n’importe quel code à 6 chiffres fonctionne.</p>
+              <p className="note note-warn">Mode test : aucun SMS envoyé. Tapez le code d’accès bêta (ou n’importe quel code à 6 chiffres en local).</p>
             )}
             {error && <div className="note note-error" role="alert">{error}</div>}
             <button id="send-code" className="btn btn-primary btn-block" disabled={busy || !phoneInput.trim()}>

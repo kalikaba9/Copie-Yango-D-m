@@ -13,6 +13,9 @@ const config = {
   // 'dev' pour tester sans Firebase : le jeton est simplement "dev:+221770000000".
   authMode: process.env.AUTH_MODE || 'firebase',
   firebaseServiceAccountPath: process.env.FIREBASE_SERVICE_ACCOUNT_PATH || '',
+  // Bêta en ligne sans SMS : code à 6 chiffres que les testeurs tapent à la place du code SMS.
+  // Vide = n'importe quel code (à réserver au développement sur votre ordinateur).
+  betaAccessCode: (process.env.BETA_ACCESS_CODE || '').trim(),
 
   // Numéros qui deviennent administrateurs à leur première connexion.
   adminPhones: list(process.env.ADMIN_PHONES),

@@ -6,18 +6,30 @@ export class ApiError extends Error {
 }
 
 // Client de l'API Dem. getToken() renvoie le jeton (Firebase ou "dev:+221...").
-export function createApi({ baseUrl, getToken, fetchImpl = fetch }) {
+// Au-delà de timeoutMs sans réponse, on abandonne au lieu de laisser l'écran bloqué.
+// 20 s : laisse le temps à un serveur gratuit en veille (Render) de se réveiller.
+export function createApi({ baseUrl, getToken, fetchImpl = fetch, timeoutMs = 20000 }) {
   async function request(method, path, body) {
     const token = await getToken();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
     let res;
     try {
       res = await fetchImpl(baseUrl + path, {
         method,
         headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
         body: body === undefined ? undefined : JSON.stringify(body),
+        signal: controller.signal,
       });
-    } catch {
-      throw new ApiError(0, 'Pas de connexion. Vérifiez votre réseau.');
+    } catch (err) {
+      throw new ApiError(
+        0,
+        err && err.name === 'AbortError'
+          ? `Le serveur ne répond pas (${baseUrl}). Vérifiez l'adresse de l'API et votre connexion.`
+          : `Serveur injoignable (${baseUrl}). Vérifiez votre connexion et l'adresse de l'API.`
+      );
+    } finally {
+      clearTimeout(timer);
     }
     let data = null;
     try {

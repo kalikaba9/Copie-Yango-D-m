@@ -72,7 +72,7 @@ function DriverApp() {
         </View>
       );
     case 'login':
-      return <LoginScreen onSignedIn={actions.signedIn} />;
+      return <LoginScreen onSignedIn={actions.signedIn} externalError={error} onClearExternalError={clearError} />;
     case 'register':
       return <RegisterScreen {...common} onSubmit={actions.register} onSignOut={confirmSignOut} />;
     case 'pending':

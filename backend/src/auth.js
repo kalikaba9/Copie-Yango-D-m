@@ -23,8 +23,12 @@ async function phoneFromToken(token) {
   if (!token || typeof token !== 'string') throw unauthorized();
 
   if (config.authMode === 'dev') {
-    const phone = token.startsWith('dev:') ? token.slice(4) : '';
+    // Format : "dev:+221770000000" ou "dev:+221770000000:<code d'accès bêta>"
+    const [phone = '', code = ''] = token.startsWith('dev:') ? token.slice(4).split(':') : [];
     if (!PHONE_RE.test(phone)) throw unauthorized('Jeton de test invalide (format : dev:+221770000000).');
+    if (config.betaAccessCode && code !== config.betaAccessCode) {
+      throw unauthorized('Code d’accès incorrect. Demandez le code de la bêta à l’équipe Dem.');
+    }
     return phone;
   }
 
@@ -82,4 +86,4 @@ async function requireApprovedDriver(req, res, next) {
   next();
 }
 
-module.exports = { userFromToken, authenticate, requireRole, requireApprovedDriver };
+module.exports = { phoneFromToken, userFromToken, authenticate, requireRole, requireApprovedDriver };

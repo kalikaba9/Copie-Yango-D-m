@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, Text, View } from 'react-native';
-import { AUTH_MODE } from '../config';
+import { AUTH_MODE, DEMO } from '../config';
 import { sendCode } from '../auth';
 import { normalizePhone } from '../format';
 import { BigButton, ErrorBanner, Field, Muted, Title, colors, styles } from '../ui';
 
-export default function LoginScreen({ onSignedIn }) {
+export default function LoginScreen({ onSignedIn, externalError, onClearExternalError }) {
   const [phoneInput, setPhoneInput] = useState('');
   const [code, setCode] = useState('');
   const [confirm, setConfirm] = useState(null);
@@ -33,9 +33,11 @@ export default function LoginScreen({ onSignedIn }) {
   async function validateCode() {
     setBusy(true);
     setError(null);
+    if (onClearExternalError) onClearExternalError();
     try {
       await confirm(code.trim());
-      onSignedIn();
+      await onSignedIn(); // si le serveur refuse (ex. code d'accès bêta), on reste ici avec le message
+      setBusy(false);
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -81,10 +83,16 @@ export default function LoginScreen({ onSignedIn }) {
         )}
 
         {AUTH_MODE === 'dev' && (
-          <Muted style={{ color: '#FFB547' }}>Mode test : aucun SMS n’est envoyé, tapez n’importe quel code à 6 chiffres.</Muted>
+          <Muted style={{ color: '#FFB547' }}>{DEMO ? 'Version démo : aucun serveur, des courses simulées vous sont proposées. Tapez n’importe quel numéro et n’importe quel code à 6 chiffres.' : 'Mode test : aucun SMS n’est envoyé, tapez le code d’accès donné par l’équipe Dem (ou n’importe quel code à 6 chiffres en local).'}</Muted>
         )}
 
-        <ErrorBanner message={error} onClose={() => setError(null)} />
+        <ErrorBanner
+          message={error || externalError}
+          onClose={() => {
+            setError(null);
+            if (onClearExternalError) onClearExternalError();
+          }}
+        />
         <View style={{ flex: 1 }} />
 
         {confirm ? (

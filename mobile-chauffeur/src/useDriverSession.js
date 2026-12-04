@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Vibration } from 'react-native';
 import { activateKeepAwakeAsync, deactivateKeepAwake } from 'expo-keep-awake';
-import { API_URL } from './config';
+import { API_URL, DEMO } from './config';
 import { createApi } from './api';
 import { connectRealtime } from './realtime';
+import { createDemoBackend } from './demo';
 import { getToken, restoreSession, signOut } from './auth';
 import { ensureLocationPermission, getCurrentPoint, watchPoint } from './location';
 import { currentScreen, initialState, reducer } from './state';
@@ -15,7 +16,18 @@ export function useDriverSession() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [error, setError] = useState(null);
   const [busy, setBusy] = useState(false);
-  const api = useMemo(() => createApi({ baseUrl: API_URL, getToken }), []);
+  // Vrai serveur, ou faux serveur intégré en mode démo.
+  const backend = useMemo(
+    () =>
+      DEMO
+        ? createDemoBackend()
+        : {
+            api: createApi({ baseUrl: API_URL, getToken }),
+            connect: (handlers) => connectRealtime({ baseUrl: API_URL, getToken, handlers }),
+          },
+    []
+  );
+  const api = backend.api;
   const realtime = useRef(null);
   // Dernier état connu, lu par les actions et les gestionnaires temps réel.
   const stateRef = useRef(state);
@@ -31,6 +43,7 @@ export function useDriverSession() {
       if (err.status === 401) {
         await signOut().catch(() => {});
         dispatch({ type: 'SIGNED_OUT' });
+        setError(err.message); // affiché sur l'écran de connexion (ex. code d'accès incorrect)
       } else {
         // L'écran de chargement affiche l'erreur et un bouton « Réessayer ».
         setError(err.message);
@@ -49,20 +62,16 @@ export function useDriverSession() {
   const approved = state.status === 'ready' && state.driver && state.driver.status === 'approved';
   useEffect(() => {
     if (!approved) return undefined;
-    const rt = connectRealtime({
-      baseUrl: API_URL,
-      getToken,
-      handlers: {
-        onOffer: (offer) => {
-          Vibration.vibrate([0, 400, 200, 400]);
-          dispatch({ type: 'OFFER_RECEIVED', offer, receivedAt: Date.now() });
-        },
-        onOfferClosed: ({ rideId }) => dispatch({ type: 'OFFER_CLOSED', rideId }),
-        onRideUpdated: (ride) => dispatch({ type: 'RIDE_UPDATED', ride }),
-        // Après une coupure réseau : récupérer ce qui a changé entre-temps.
-        onConnect: () => {
-          if (stateRef.current.ride) load();
-        },
+    const rt = backend.connect({
+      onOffer: (offer) => {
+        Vibration.vibrate([0, 400, 200, 400]);
+        dispatch({ type: 'OFFER_RECEIVED', offer, receivedAt: Date.now() });
+      },
+      onOfferClosed: ({ rideId }) => dispatch({ type: 'OFFER_CLOSED', rideId }),
+      onRideUpdated: (ride) => dispatch({ type: 'RIDE_UPDATED', ride }),
+      // Après une coupure réseau : récupérer ce qui a changé entre-temps.
+      onConnect: () => {
+        if (stateRef.current.ride) load();
       },
     });
     realtime.current = rt;
@@ -70,7 +79,7 @@ export function useDriverSession() {
       rt.close();
       realtime.current = null;
     };
-  }, [approved, api, load]);
+  }, [approved, backend, load]);
 
   // Gains du jour affichés sur l'accueil.
   useEffect(() => {
@@ -139,8 +148,14 @@ export function useDriverSession() {
 
       goOnline: () =>
         run(async () => {
-          await ensureLocationPermission();
-          const location = await getCurrentPoint();
+          let location;
+          try {
+            await ensureLocationPermission();
+            location = await getCurrentPoint();
+          } catch (err) {
+            if (!DEMO) throw err;
+            location = { lat: 14.7245, lng: -17.4593 }; // démo sans GPS : Liberté 6
+          }
           await api.setOnline(true, location);
           dispatch({ type: 'ONLINE_CHANGED', online: true });
         }),
@@ -164,7 +179,12 @@ export function useDriverSession() {
           }
         }),
 
-      refuseOffer: () => dispatch({ type: 'OFFER_DISMISSED' }),
+      refuseOffer: () => {
+        const offer = stateRef.current.offer;
+        dispatch({ type: 'OFFER_DISMISSED' });
+        // Le faux serveur de la démo enchaîne alors sur une autre course.
+        if (offer && api.refuse) api.refuse(offer.id).catch(() => {});
+      },
 
       arrived: rideAction('arrived'),
       start: rideAction('start'),

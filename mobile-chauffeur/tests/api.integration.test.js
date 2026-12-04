@@ -54,7 +54,7 @@ describeDb('application chauffeur ↔ API', () => {
     const bad = createApi({ baseUrl, getToken: async () => 'mauvais' });
     await expect(bad.me()).rejects.toMatchObject({ status: 401 });
     const offline = createApi({ baseUrl: 'http://127.0.0.1:1', getToken: async () => 'dev:+221770000001' });
-    await expect(offline.me()).rejects.toMatchObject({ status: 0, message: 'Pas de connexion. Vérifiez votre réseau.' });
+    await expect(offline.me()).rejects.toMatchObject({ status: 0, message: expect.stringMatching(/injoignable/) });
   });
 
   test('inscription, validation, course complète, gains', async () => {

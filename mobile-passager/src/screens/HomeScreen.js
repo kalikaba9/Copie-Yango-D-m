@@ -17,7 +17,16 @@ export default function HomeScreen({ actions, busy, error, onClearError, onSignO
 
   // Départ = position actuelle.
   useEffect(() => {
-    actions.locate().then((point) => point && setPickup(point));
+    let alive = true;
+    actions.locate().then(async (point) => {
+      if (!point || !alive) return;
+      setPickup(point); // la carte et les lieux sont utilisables tout de suite
+      const label = await actions.describe(point, 'Ma position');
+      if (alive) setPickup((current) => (current && current.lat === point.lat && current.lng === point.lng ? { ...current, label } : current));
+    });
+    return () => {
+      alive = false;
+    };
   }, [actions]);
 
   const center = pickup || DAKAR;

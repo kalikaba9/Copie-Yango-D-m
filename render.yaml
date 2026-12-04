@@ -1,0 +1,53 @@
+# Mise en ligne de Dem sur Render (Blueprint).
+# Render > New > Blueprint > choisir ce dépôt GitHub : l'API, la base et le tableau de bord sont créés ensemble.
+# Formule gratuite : l'API s'endort après 15 min sans activité (≈ 1 min pour se réveiller)
+# et la base gratuite expire 30 jours après sa création. Voir DEPLOIEMENT.md.
+
+services:
+  # API Node.js + Socket.IO
+  - type: web
+    name: dem-api
+    runtime: node
+    plan: free
+    region: frankfurt
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start # applique les migrations puis démarre
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: dem-db
+          property: connectionString
+      # Bêta sans SMS. Passez à "firebase" avant d'ouvrir au public.
+      - key: AUTH_MODE
+        value: dev
+      # Code à 6 chiffres à donner aux testeurs (ils le tapent à la place du code SMS).
+      - key: BETA_ACCESS_CODE
+        sync: false
+      # Votre numéro, format +221XXXXXXXXX (plusieurs : séparés par des virgules).
+      - key: ADMIN_PHONES
+        sync: false
+      - key: PAYMENT_METHODS
+        value: cash
+
+  # Tableau de bord admin (site statique, ne s'endort pas)
+  - type: web
+    name: dem-admin
+    runtime: static
+    rootDir: admin
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    envVars:
+      # Adresse publique de l'API : à corriger si Render a donné un autre nom que dem-api.
+      - key: VITE_API_URL
+        value: https://dem-api.onrender.com
+      - key: VITE_AUTH_MODE
+        value: dev
+
+databases:
+  - name: dem-db
+    plan: free
+    region: frankfurt

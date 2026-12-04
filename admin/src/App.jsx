@@ -39,7 +39,7 @@ export default function App() {
     } catch (err) {
       if (err.status === 401) {
         await signOut();
-        setSession({ status: 'signedOut' });
+        setSession({ status: 'signedOut', error: err.message });
       } else {
         setSession({ status: 'error', error: err.message });
       }

@@ -39,8 +39,9 @@ export async function sendCode(phone) {
   if (AUTH_MODE === 'dev') {
     return async (code) => {
       if (!/^\d{6}$/.test(code)) throw new Error('Le code contient 6 chiffres.');
-      devPhone = phone;
-      await SecureStore.setItemAsync(DEV_KEY, phone);
+      // Le code tapé sert de code d'accès bêta quand le serveur en demande un.
+      devPhone = `${phone}:${code}`;
+      await SecureStore.setItemAsync(DEV_KEY, devPhone);
     };
   }
   const { mod, auth } = firebase();

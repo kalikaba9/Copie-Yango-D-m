@@ -1,0 +1,30 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "local"
+  },
+  "build": {
+    "demo": {
+      "environment": "preview",
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": { "EXPO_PUBLIC_DEMO": "1" }
+    },
+    "beta": {
+      "environment": "preview",
+      "distribution": "internal",
+      "android": { "buildType": "apk" },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://dem-api.onrender.com",
+        "EXPO_PUBLIC_AUTH_MODE": "dev"
+      }
+    },
+    "production": {
+      "environment": "production",
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://dem-api.onrender.com",
+        "EXPO_PUBLIC_AUTH_MODE": "firebase"
+      }
+    }
+  }
+}

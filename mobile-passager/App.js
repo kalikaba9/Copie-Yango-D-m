@@ -59,7 +59,7 @@ function PassengerApp() {
         </View>
       );
     case 'login':
-      return <LoginScreen onSignedIn={actions.signedIn} />;
+      return <LoginScreen onSignedIn={actions.signedIn} externalError={error} onClearExternalError={clearError} />;
     case 'name':
       return <NameScreen {...common} onSave={actions.saveName} />;
     case 'searching':

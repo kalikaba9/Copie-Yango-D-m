@@ -4,7 +4,10 @@ export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000
 
 // 'dev' : connexion sans SMS (n'importe quel code à 6 chiffres), fonctionne dans Expo Go.
 // 'firebase' : vrai code SMS, nécessite un build de développement.
-export const AUTH_MODE = process.env.EXPO_PUBLIC_AUTH_MODE === 'firebase' ? 'firebase' : 'dev';
+// Mode démo : aucun serveur, tout est simulé dans l'application (EXPO_PUBLIC_DEMO=1).
+export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
+
+export const AUTH_MODE = !DEMO && process.env.EXPO_PUBLIC_AUTH_MODE === 'firebase' ? 'firebase' : 'dev';
 
 // Envoi de la position au serveur.
 export const LOCATION_INTERVAL_MS = 5000;

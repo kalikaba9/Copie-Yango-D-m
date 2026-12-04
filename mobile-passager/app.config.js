@@ -4,14 +4,20 @@
 
 const useFirebase = process.env.EXPO_PUBLIC_AUTH_MODE === 'firebase';
 
+// La version démo s'installe à côté de la version bêta (nom et identifiant différents).
+const demo = process.env.EXPO_PUBLIC_DEMO === '1';
+
 module.exports = ({ config }) => ({
   ...config,
+  name: demo ? `${config.name} (démo)` : config.name,
   android: {
     ...config.android,
+    package: demo ? `${config.android.package}.demo` : config.android.package,
     ...(useFirebase && { googleServicesFile: './google-services.json' }),
   },
   ios: {
     ...config.ios,
+    bundleIdentifier: demo ? `${config.ios.bundleIdentifier}.demo` : config.ios.bundleIdentifier,
     ...(useFirebase && { googleServicesFile: './GoogleService-Info.plist' }),
   },
   plugins: [
