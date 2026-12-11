@@ -1,6 +1,7 @@
-// Adresse de l'API. Sur l'émulateur Android, 10.0.2.2 = l'ordinateur hôte.
-// Sur un vrai téléphone : l'adresse IP de l'ordinateur sur le Wi-Fi, ex. http://192.168.1.20:3000
-export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'http://10.0.2.2:3000').replace(/\/+$/, '');
+// Adresse de l'API. Par défaut : le serveur en ligne sur Render.
+// Pour un backend lancé sur votre ordinateur : EXPO_PUBLIC_API_URL=http://<IP de l'ordinateur sur le Wi-Fi>:3000
+// (sur l'émulateur Android : http://10.0.2.2:3000)
+export const API_URL = (process.env.EXPO_PUBLIC_API_URL || 'https://dem-api-wa5i.onrender.com').replace(/\/+$/, '');
 
 // 'dev' : connexion sans SMS (n'importe quel code à 6 chiffres), fonctionne dans Expo Go.
 // 'firebase' : vrai code SMS, nécessite un build de développement.
