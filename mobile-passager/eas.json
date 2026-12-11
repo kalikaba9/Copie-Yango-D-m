@@ -15,14 +15,14 @@
       "distribution": "internal",
       "android": { "buildType": "apk" },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dem-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://dem-api-wa5i.onrender.com",
         "EXPO_PUBLIC_AUTH_MODE": "dev"
       }
     },
     "production": {
       "environment": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://dem-api.onrender.com",
+        "EXPO_PUBLIC_API_URL": "https://dem-api-wa5i.onrender.com",
         "EXPO_PUBLIC_AUTH_MODE": "firebase"
       }
     }

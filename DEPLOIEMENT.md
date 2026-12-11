@@ -68,7 +68,7 @@ Prérequis : le code doit être sur **GitHub** (Render se branche sur le dépôt
      à la place du code SMS. Ne le publiez pas.
    - `ADMIN_PHONES` : votre numéro au format `+221771234567`.
 4. Cliquez sur **Apply** et attendez la fin du déploiement (quelques minutes).
-5. Vérifiez : ouvrez `https://dem-api.onrender.com/health` → `{"ok":true}`.
+5. Vérifiez : ouvrez `https://dem-api-wa5i.onrender.com/health` → `{"ok":true}`.
 
 **Si Render a donné une autre adresse que `dem-api.onrender.com`** (nom déjà pris), remplacez-la :
 - dans `mobile-passager/eas.json` et `mobile-chauffeur/eas.json` (profil `beta`) ;

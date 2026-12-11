@@ -43,7 +43,7 @@ services:
     envVars:
       # Adresse publique de l'API : à corriger si Render a donné un autre nom que dem-api.
       - key: VITE_API_URL
-        value: https://dem-api.onrender.com
+        value: https://dem-api-wa5i.onrender.com
       - key: VITE_AUTH_MODE
         value: dev
 

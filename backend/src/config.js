@@ -33,8 +33,9 @@ const config = {
   },
 };
 
-if (config.env === 'production' && config.authMode === 'dev') {
-  throw new Error('AUTH_MODE=dev est interdit en production.');
+// En ligne, le mode test (sans SMS) n'est permis que protégé par un code d'accès bêta.
+if (config.env === 'production' && config.authMode === 'dev' && !config.betaAccessCode) {
+  throw new Error('AUTH_MODE=dev en production exige BETA_ACCESS_CODE (code d’accès des testeurs).');
 }
 
 module.exports = config;
